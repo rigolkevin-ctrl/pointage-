@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GOUSMAN Heures">
+<title>GOUSMAN · Suivi Heures</title>
+<style>
+  :root {
+    --bg: #0D1B2A; --surface: #142231; --card: #192C3E; --border: #1E3348;
+    --accent: #00B4D8; --gold: #F4A435; --success: #2ECC71; --danger: #E74C3C;
+    --text: #E8EFF6; --muted: #6B8499; --night: #9B59B6;
+    --font: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  /* HEADER */
+  .header { background: linear-gradient(135deg,var(--surface),#091525); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 100; }
+  .header-logo { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg,var(--accent),var(--night)); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .header-title { font-weight: 800; font-size: 15px; }
+  .header-sub { color: var(--muted); font-size: 11px; }
+  .header-btns { display: flex; gap: 6px; flex-shrink: 0; }
+
+  /* NAV */
+  .nav { display: flex; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 11px 14px; font-size: 12px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; transition: color .15s; font-family: var(--font); }
+  .nav-btn.active { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
+
+  /* MAIN */
+  .main { padding: 14px 14px 80px; max-width: 900px; margin: 0 auto; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
+  .card-title { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
+
+  /* BUTTONS */
+  .btn { border: none; border-radius: 7px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font); transition: opacity .15s; }
+  .btn:active { opacity: .75; }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-gold { background: var(--gold); color: #000; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-night { background: var(--night); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+
+  /* INPUTS */
+  label.lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 4px; }
+  input[type=text], input[type=number], input[type=time], textarea, select {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+    color: var(--text); padding: 8px 10px; font-size: 13px; width: 100%;
+    font-family: var(--font); outline: none; -webkit-appearance: none; appearance: none;
+  }
+  input[type=time] { width: 110px; }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  textarea { resize: vertical; min-height: 50px; }
+
+  /* WEEK NAV */
+  .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .week-id { font-weight: 800; font-size: 20px; color: var(--accent); text-align: center; }
+  .week-sub { color: var(--muted); font-size: 11px; text-align: center; margin-top: 2px; }
+
+  /* DAY TABLE */
+  .day-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .day-table th { padding: 6px 8px; text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .day-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .day-table tr.inactive { opacity: .4; }
+  .day-name { font-weight: 600; font-size: 12px; }
+  .h-val { font-weight: 700; }
+  .h-maj { color: #B98EE8; font-weight: 700; }
+  .h-muted { color: var(--muted); }
+
+  /* STATS GRID */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .stat-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+  .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+  /* BADGES */
+  .badge-nuit { display: inline-block; background: #2D1554; color: #C39EE8; border: 1px solid #5B2D8E; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; }
+  .badge-jour { display: inline-block; background: #152B10; color: #6ECA6E; border: 1px solid #3A7A3A; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; }
+
+  /* HINT BOX */
+  .hint { background: rgba(244,164,53,0.08); border: 1px solid rgba(244,164,53,0.25); border-radius: 6px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
+
+  /* PROJECTION */
+  .proj-line { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .proj-line:last-child { border-bottom: none; }
+  .proj-label { color: var(--muted); }
+  .proj-val { font-weight: 700; }
+  .net-box { background: rgba(0,180,216,0.08); border: 1px solid rgba(0,180,216,0.3); border-radius: 8px; padding: 14px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .net-big { font-size: 30px; font-weight: 900; color: var(--success); }
+  .brut-big { font-size: 22px; font-weight: 800; color: var(--accent); }
+
+  /* HISTORY */
+  .history-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--border); font-size: 13px; }
+  .history-row.active { background: rgba(0,180,216,0.08); border-color: rgba(0,180,216,0.3); }
+
+  /* INFO ROW */
+  .info-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .info-row:last-child { border-bottom: none; }
+
+  /* SHIFT SELECTOR */
+  .shift-btns { display: flex; gap: 6px; }
+
+  /* PRIMES */
+  .prime-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .prime-row input { flex: 1; min-width: 100px; }
+
+  /* ROW FLEX */
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+
+  /* EXPORT MSG */
+  #exportMsg { color: var(--success); font-size: 12px; font-weight: 600; }
+
+  /* MONTH TABLE */
+  .month-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .month-table th { padding: 6px 8px; text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; border-bottom: 1px solid var(--border); }
+  .month-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  .month-table tr:last-child td { border-bottom: none; }
+
+  /* MOBILE */
+  @media (max-width: 500px) {
+    .header-sub { display: none; }
+    .net-big { font-size: 24px; }
+    .brut-big { font-size: 18px; }
+    .week-id { font-size: 16px; }
+    input[type=time] { width: 90px; }
+  }
+
+  /* EMPTY STATE */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="header-logo">⏱</div>
+    <div>
+      <div class="header-title">GOUSMAN · Heures</div>
+      <div class="header-sub">Akkodis · CPU Saint-Éloi / FAL Toulouse</div>
+    </div>
+  </div>
+  <div class="header-btns">
+    <span id="exportMsg"></span>
+    <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📊 CSV</button>
+    <button class="btn btn-gold btn-sm" onclick="exportPDF()">🖨️ PDF</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn active" onclick="showTab('saisie',this)">✏️ Saisie</button>
+  <button class="nav-btn" onclick="showTab('mois',this)">📅 Mois</button>
+  <button class="nav-btn" onclick="showTab('projection',this)">💰 Projection</button>
+  <button class="nav-btn" onclick="showTab('params',this)">⚙️ Paramètres</button>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ══ SAISIE ══ -->
+  <div id="tab-saisie">
+    <!-- Week nav -->
+    <div class="card">
+      <div class="week-nav">
+        <button class="btn btn-secondary btn-sm" onclick="moveWeek(-1)">◀ Préc.</button>
+        <div>
+          <div class="week-id" id="weekLabel"></div>
+          <div class="week-sub"><a href="#" onclick="goToday();return false;" style="color:var(--accent);text-decoration:none;font-size:11px">Aujourd'hui</a></div>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="moveWeek(1)">Suiv. ▶</button>
+      </div>
+    </div>
+
+    <!-- Semaine config -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+        <span class="card-title" style="margin:0">Configuration semaine</span>
+        <div class="shift-btns" id="shiftBtns">
+          <button class="btn btn-secondary btn-sm" id="btnJour" onclick="setShift('jour')">☀️ Jour</button>
+          <button class="btn btn-night btn-sm" id="btnNuit" onclick="setShift('nuit')">🌙 Nuit</button>
+        </div>
+      </div>
+      <label class="lbl">Commentaire (raison du volume horaire)</label>
+      <textarea id="weekComment" placeholder="Ex : Renforts FAL A350, polyvalence A320/A330, absence collègue…" oninput="saveComment()"></textarea>
+    </div>
+
+    <!-- Jours -->
+    <div class="card">
+      <div class="card-title">Saisie journalière · <span id="shiftBadge"></span></div>
+      <div style="overflow-x:auto">
+        <table class="day-table" id="dayTable">
+          <thead>
+            <tr>
+              <th>Jour</th>
+              <th>✓</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Pause</th>
+              <th>Total</th>
+              <th>Maj.40%</th>
+            </tr>
+          </thead>
+          <tbody id="dayBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Récap semaine -->
+    <div class="card" style="background:linear-gradient(135deg,var(--surface),#091525);border-color:rgba(0,180,216,0.2)">
+      <div class="card-title">Récapitulatif semaine</div>
+      <div class="stats-grid" id="weekStats"></div>
+      <div id="weekHint"></div>
+    </div>
+  </div>
+
+  <!-- ══ MOIS ══ -->
+  <div id="tab-mois" style="display:none">
+    <div class="card" style="background:linear-gradient(135deg,var(--surface),#091525)">
+      <div class="card-title" id="monthTitle"></div>
+      <div class="stats-grid" id="monthStats"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Détail par semaine</div>
+      <div id="monthTable"></div>
+    </div>
+  </div>
+
+  <!-- ══ PROJECTION ══ -->
+  <div id="tab-projection" style="display:none">
+    <div class="card">
+      <div class="card-title">🎯 Primes exceptionnelles</div>
+      <div id="primesList"></div>
+      <button class="btn btn-secondary btn-sm" onclick="addPrime()" style="margin-top:6px">+ Ajouter une prime</button>
+    </div>
+
+    <div class="card" style="background:linear-gradient(135deg,#091525,#0D1B2A);border-color:rgba(0,180,216,0.25)">
+      <div style="font-weight:800;font-size:15px;color:var(--accent);margin-bottom:14px" id="projTitle"></div>
+      <div class="stats-grid" id="projGrid" style="margin-bottom:14px"></div>
+      <div style="background:var(--surface);border-radius:8px;padding:12px;border:1px solid var(--border)" id="projDetail"></div>
+      <p style="color:var(--muted);font-size:11px;margin-top:8px">⚠️ Estimation basée sur bulletin 05/2026. Cotisations et taux réels peuvent varier légèrement.</p>
+    </div>
+  </div>
+
+  <!-- ══ PARAMÈTRES ══ -->
+  <div id="tab-params" style="display:none">
+    <div class="card">
+      <div class="card-title">⚙️ Taux horaire brut</div>
+      <div class="row" style="margin-bottom:12px;align-items:flex-end;gap:10px">
+        <div style="flex:1;min-width:140px">
+          <label class="lbl">Taux actif (€/h)</label>
+          <input type="number" id="rateInput" step="0.0001" min="0" style="font-weight:700;font-size:15px;color:var(--accent)" onchange="applyRate()">
+        </div>
+        <div style="flex:2;color:var(--muted);font-size:12px" id="rateInfo"></div>
+      </div>
+
+      <div class="card-title" style="margin-top:14px">Historique des taux</div>
+      <div id="rateHistory"></div>
+
+      <div class="card-title" style="margin-top:14px">Ajouter un nouveau taux (après révision/augmentation)</div>
+      <div class="row" style="align-items:flex-end;flex-wrap:wrap;gap:8px">
+        <div style="flex:2;min-width:140px">
+          <label class="lbl">Libellé</label>
+          <input type="text" id="newRateLabel" placeholder="Bulletin 06/2026 ou Avenant…">
+        </div>
+        <div style="flex:1;min-width:110px">
+          <label class="lbl">Nouveau taux €/h</label>
+          <input type="number" id="newRateVal" step="0.0001" placeholder="Ex: 21.0000">
+        </div>
+        <button class="btn btn-primary" onclick="addRateHistory()">✅ Appliquer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Paramètres de paie fixes</div>
+      <div class="info-row"><span style="color:var(--muted)">Heures contractuelles / semaine</span><span style="font-weight:700">35,00 h</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Heures contractuelles / mois</span><span style="font-weight:700">151,67 h</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Majoration heures supplémentaires</span><span style="font-weight:700;color:var(--gold)">× 125 %</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Majoration heures nuit (21h→00h / 6h30→7h)</span><span style="font-weight:700;color:#B98EE8">+ 40 %</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Prime équipe nuit</span><span style="font-weight:700;color:var(--night)">133,00 € / semaine</span></div>
+      <div class="info-row"><span style="color:var(--muted)">PAS — taux personnalisé</span><span style="font-weight:700;color:var(--danger)">3,80 %</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Convention collective</span><span style="font-weight:700">Syntec · Coef 115</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Statut</span><span style="font-weight:700">Cadre · Position 2.1</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">💾 Sauvegarde & Restauration</div>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Toutes tes données sont sauvegardées automatiquement dans ce navigateur (localStorage). Tu peux aussi exporter/importer manuellement.</p>
+      <div class="row">
+        <button class="btn btn-secondary" onclick="exportJSON()">⬇️ Exporter mes données</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Importer mes données</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── CONSTANTES ───────────────────────────────────────────────────────────────
+const CONTRACT_W = 35, CONTRACT_M = 151.67;
+const DEFAULT_RATE = 20.3336;
+const NIGHT_BONUS = 133;
+const OT_RATE = 1.25;
+const PAS = 0.038;
+const COTIS = 0.2175;
+const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+
+// ─── STATE (localStorage) ────────────────────────────────────────────────────
+function loadState() {
+  try { return JSON.parse(localStorage.getItem("gousman_v2")||"null") || defaultState(); }
+  catch(e) { return defaultState(); }
+}
+function defaultState() {
+  return {
+    weeks: {},
+    baseHourly: DEFAULT_RATE,
+    rateHistory: [{ label:"Bulletin 05/2026", rate: DEFAULT_RATE }],
+    primes: []
+  };
+}
+function saveState() { localStorage.setItem("gousman_v2", JSON.stringify(state)); }
+
+let state = loadState();
+
+// ─── WEEK HELPERS ─────────────────────────────────────────────────────────────
+function getWeekId(d) {
+  const dt = new Date(d); dt.setHours(0,0,0,0);
+  dt.setDate(dt.getDate()+4-(dt.getDay()||7));
+  const y=dt.getFullYear(), jan4=new Date(y,0,4);
+  return `${y}-W${String(Math.ceil(((dt-jan4)/86400000+1+(jan4.getDay()||7)-1)/7)).padStart(2,"0")}`;
+}
+function getWeek(wid) {
+  if (!state.weeks[wid]) state.weeks[wid] = { shift:"jour", comment:"", days:{} };
+  const w = state.weeks[wid];
+  DAYS.forEach(d => { if (!w.days[d]) w.days[d] = { worked:false, start:"", end:"", pauseRepas:true }; });
+  return w;
+}
+function parseTime(s) { if(!s) return null; const [h,m]=s.split(":").map(Number); return h+m/60; }
+function calcDayH(entry, shift) {
+  const {start,end,pauseRepas} = entry;
+  if (!start||!end) return {total:0,majored:0};
+  let s=parseTime(start), e=parseTime(end);
+  if (e<s) e+=24;
+  const total = Math.max(0, e-s-(pauseRepas?0.5:0));
+  if (shift!=="nuit") return {total,majored:0};
+  const ov=(a1,a2,b1,b2)=>Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));
+  let maj = ov(s,e,21,24)+ov(s,e,6.5,7);
+  return {total, majored: Math.min(maj,total)};
+}
+function calcWeekStats(wid) {
+  const w = getWeek(wid);
+  let totalH=0, majoredH=0;
+  DAYS.forEach(d => {
+    const e=w.days[d]; if(!e.worked) return;
+    const {total,majored} = calcDayH(e,w.shift);
+    totalH+=total; majoredH+=majored;
+  });
+  return { totalH, majoredH, overtime:Math.max(0,totalH-CONTRACT_W), shift:w.shift };
+}
+function fmt(n,d=2) { return n.toFixed(d).replace(".",","); }
+function fmtE(n) { return fmt(n,2)+" €"; }
+
+// ─── CURRENT WEEK ─────────────────────────────────────────────────────────────
+let currentWid = getWeekId(new Date());
+
+function goToday() { currentWid=getWeekId(new Date()); renderSaisie(); }
+function moveWeek(dir) {
+  const [y,w]=currentWid.split("-W").map(Number);
+  const d=new Date(y,0,4+(w-1)*7); d.setDate(d.getDate()+dir*7);
+  currentWid=getWeekId(d); renderSaisie();
+}
+function setShift(v) {
+  getWeek(currentWid).shift=v; saveState(); renderSaisie();
+}
+function saveComment() {
+  getWeek(currentWid).comment=document.getElementById("weekComment").value; saveState();
+}
+
+// ─── RENDER SAISIE ────────────────────────────────────────────────────────────
+function renderSaisie() {
+  const w = getWeek(currentWid);
+  document.getElementById("weekLabel").textContent = currentWid;
+  document.getElementById("weekComment").value = w.comment||"";
+
+  // Shift badge
+  document.getElementById("shiftBadge").innerHTML = w.shift==="nuit"
+    ? '<span class="badge-nuit">🌙 Nuit</span>' : '<span class="badge-jour">☀️ Jour</span>';
+  document.getElementById("btnJour").className = "btn btn-sm " + (w.shift==="jour"?"btn-primary":"btn-secondary");
+  document.getElementById("btnNuit").className = "btn btn-sm " + (w.shift==="nuit"?"btn-night":"btn-secondary");
+
+  // Day table
+  const body = document.getElementById("dayBody");
+  body.innerHTML = "";
+  DAYS.forEach(day => {
+    const entry = w.days[day];
+    const {total,majored} = entry.worked ? calcDayH(entry,w.shift) : {total:0,majored:0};
+    const tr = document.createElement("tr");
+    tr.className = entry.worked?"":"inactive";
+    tr.innerHTML = `
+      <td class="day-name">${day.substring(0,3)}<span style="display:none"> ${day}</span></td>
+      <td><input type="checkbox" ${entry.worked?"checked":""} onchange="toggleDay('${day}',this.checked)"></td>
+      <td><input type="time" value="${entry.start||""}" ${entry.worked?"":"disabled"} onchange="setDayField('${day}','start',this.value)" style="width:90px;font-size:12px"></td>
+      <td><input type="time" value="${entry.end||""}" ${entry.worked?"":"disabled"} onchange="setDayField('${day}','end',this.value)" style="width:90px;font-size:12px"></td>
+      <td style="text-align:center"><input type="checkbox" ${entry.pauseRepas?"checked":""} ${entry.worked?"":"disabled"} onchange="setDayField('${day}','pauseRepas',this.checked)" style="accent-color:var(--gold)"></td>
+      <td class="${total>0?"h-val":"h-muted"}">${total>0?fmt(total)+"h":"—"}</td>
+      <td class="${majored>0?"h-maj":"h-muted"}">${majored>0?"+"+fmt(majored)+"h":"—"}</td>`;
+    body.appendChild(tr);
+  });
+
+  // Week stats
+  const c = calcWeekStats(currentWid);
+  document.getElementById("weekStats").innerHTML = `
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${fmt(c.totalH)}h</div><div class="stat-lbl">Heures effectuées</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--muted)">${CONTRACT_W}h</div><div class="stat-lbl">Contractuel</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:${c.overtime>0?"var(--gold)":"var(--muted)"}">${fmt(c.overtime)}h</div><div class="stat-lbl">HS 125%</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:#B98EE8">${fmt(c.majoredH)}h</div><div class="stat-lbl">Majorées 40%</div></div>
+    ${w.shift==="nuit"?'<div class="stat-box"><div class="stat-val" style="color:var(--night)">133€</div><div class="stat-lbl">Prime nuit</div></div>':""}
+  `;
+
+  // Hint
+  let hint = "";
+  if (c.overtime>0) {
+    const r = state.baseHourly;
+    hint += `<div class="hint">💡 <strong>${fmt(c.overtime)}h supp</strong> × ${fmt(r*OT_RATE,4)}€/h = <strong style="color:var(--gold)">+${fmt(c.overtime*r*OT_RATE)}€ brut</strong>`;
+    if (c.majoredH>0) hint += ` · <strong>${fmt(c.majoredH)}h maj.</strong> = <strong style="color:#B98EE8">+${fmt(c.majoredH*r*0.40)}€</strong>`;
+    hint += `</div>`;
+  }
+  document.getElementById("weekHint").innerHTML = hint;
+}
+
+function toggleDay(day, val) {
+  getWeek(currentWid).days[day].worked=val; saveState(); renderSaisie();
+}
+function setDayField(day, field, val) {
+  getWeek(currentWid).days[day][field] = (field==="pauseRepas")||(field==="worked") ? val : val;
+  if (typeof val === "boolean") getWeek(currentWid).days[day][field] = val;
+  saveState(); renderSaisie();
+}
+
+// ─── RENDER MOIS ─────────────────────────────────────────────────────────────
+function getCurrentMonthWeeks() {
+  const now=new Date();
+  return Object.keys(state.weeks).filter(wid => {
+    const [y,w]=wid.split("-W").map(Number);
+    const jan4=new Date(y,0,4);
+    const sow=new Date(jan4.getTime()+(w-1)*7*86400000-(jan4.getDay()||7)*86400000+86400000);
+    return sow.getMonth()===now.getMonth()&&sow.getFullYear()===now.getFullYear();
+  });
+}
+function renderMois() {
+  const now=new Date();
+  const wids=getCurrentMonthWeeks().sort();
+  document.getElementById("monthTitle").textContent=`${MONTHS[now.getMonth()]} ${now.getFullYear()} — ${wids.length} semaine(s) saisie(s)`;
+  let totalH=0,majoredH=0,nightW=0;
+  wids.forEach(wid=>{ const c=calcWeekStats(wid); totalH+=c.totalH; majoredH+=c.majoredH; if(c.shift==="nuit") nightW++; });
+  const ot=Math.max(0,totalH-CONTRACT_M);
+  document.getElementById("monthStats").innerHTML=`
+    <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${fmt(totalH)}h</div><div class="stat-lbl">Total effectué</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--muted)">${fmt(CONTRACT_M)}h</div><div class="stat-lbl">Contractuel</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:${ot>0?"var(--gold)":"var(--muted)"}">${fmt(ot)}h</div><div class="stat-lbl">Heures supp.</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:#B98EE8">${fmt(majoredH)}h</div><div class="stat-lbl">Majorées 40%</div></div>
+    <div class="stat-box"><div class="stat-val" style="color:var(--night)">${nightW}</div><div class="stat-lbl">Sem. de nuit</div></div>
+  `;
+  if (wids.length===0) {
+    document.getElementById("monthTable").innerHTML='<div class="empty">Aucune semaine saisie pour ce mois.<br>Commence la saisie dans l\'onglet ✏️ Saisie.</div>';
+    return;
+  }
+  let rows="";
+  wids.forEach(wid=>{
+    const c=calcWeekStats(wid); const w=getWeek(wid);
+    rows+=`<tr>
+      <td style="font-weight:600;color:var(--accent)">${wid}</td>
+      <td>${c.shift==="nuit"?'<span class="badge-nuit">🌙 Nuit</span>':'<span class="badge-jour">☀️ Jour</span>'}</td>
+      <td style="font-weight:700">${fmt(c.totalH)}h</td>
+      <td style="color:var(--muted)">${CONTRACT_W}h</td>
+      <td style="font-weight:700;color:${c.overtime>0?"var(--gold)":"var(--muted)"}">${fmt(c.overtime)}h</td>
+      <td style="color:#B98EE8">${fmt(c.majoredH)}h</td>
+      <td style="color:var(--night);font-weight:700">${c.shift==="nuit"?"133,00€":"—"}</td>
+      <td style="color:var(--muted);font-size:11px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${w.comment||""}">${w.comment||"—"}</td>
+    </tr>`;
+  });
+  document.getElementById("monthTable").innerHTML=`
+    <div style="overflow-x:auto"><table class="month-table">
+      <thead><tr><th>Semaine</th><th>Poste</th><th>Total H</th><th>Contract.</th><th>H.Supp</th><th>H.Maj.</th><th>Prime nuit</th><th>Commentaire</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+// ─── PRIMES ──────────────────────────────────────────────────────────────────
+function renderPrimes() {
+  const list=document.getElementById("primesList");
+  if (state.primes.length===0) { list.innerHTML='<p style="color:var(--muted);font-size:12px;margin-bottom:8px">Aucune prime exceptionnelle saisie.</p>'; return; }
+  list.innerHTML=state.primes.map((p,i)=>`
+    <div class="prime-row">
+      <input type="text" value="${p.label||""}" placeholder="Libellé prime…" onchange="state.primes[${i}].label=this.value;saveState();renderProjection()" style="flex:2">
+      <input type="number" step="0.01" value="${p.amount||""}" placeholder="Montant €" onchange="state.primes[${i}].amount=parseFloat(this.value)||0;saveState();renderProjection()" style="flex:1;min-width:100px">
+      <button class="btn btn-danger btn-sm" onclick="state.primes.splice(${i},1);saveState();renderPrimes();renderProjection()">✕</button>
+    </div>`).join("");
+}
+function addPrime() { state.primes.push({label:"",amount:0}); saveState(); renderPrimes(); }
+
+// ─── PROJECTION ──────────────────────────────────────────────────────────────
+function renderProjection() {
+  const now=new Date();
+  document.getElementById("projTitle").textContent=`💰 Projection salariale — ${MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+  const wids=getCurrentMonthWeeks();
+  const r=state.baseHourly;
+  let totalH=0,majoredH=0,nightW=0,ot=0;
+  wids.forEach(wid=>{ const c=calcWeekStats(wid); totalH+=c.totalH; majoredH+=c.majoredH; if(c.shift==="nuit") nightW++; ot+=c.overtime; });
+  const base=CONTRACT_M*r;
+  const otPay=ot*r*OT_RATE;
+  const majPay=majoredH*r*0.40;
+  const nightPay=nightW*NIGHT_BONUS;
+  const bonusTotal=state.primes.reduce((a,b)=>a+(parseFloat(b.amount)||0),0);
+  const brut=base+otPay+majPay+nightPay+bonusTotal;
+  const avImpot=brut*(1-COTIS);
+  const pas=avImpot*PAS;
+  const net=avImpot-pas;
+
+  document.getElementById("projGrid").innerHTML=`
+    <div class="stat-box"><div class="stat-val">${fmt(base)}€</div><div class="stat-lbl">Base contractuelle</div></div>
+    <div class="stat-box" style="border-color:rgba(244,164,53,0.3)"><div class="stat-val" style="color:var(--gold)">+${fmt(otPay)}€</div><div class="stat-lbl">HS 125% (${fmt(ot)}h)</div></div>
+    <div class="stat-box" style="border-color:rgba(155,89,182,0.3)"><div class="stat-val" style="color:#B98EE8">+${fmt(majPay)}€</div><div class="stat-lbl">Maj. nuit 40% (${fmt(majoredH)}h)</div></div>
+    <div class="stat-box" style="border-color:rgba(155,89,182,0.4)"><div class="stat-val" style="color:var(--night)">+${fmt(nightPay)}€</div><div class="stat-lbl">Prime nuit (${nightW} sem.)</div></div>
+    ${bonusTotal>0?`<div class="stat-box" style="border-color:rgba(46,204,113,0.3)"><div class="stat-val" style="color:var(--success)">+${fmt(bonusTotal)}€</div><div class="stat-lbl">Primes except.</div></div>`:""}
+  `;
+  document.getElementById("projDetail").innerHTML=`
+    <div class="proj-line"><span class="proj-label">BRUT TOTAL</span><span class="proj-val" style="color:var(--accent)">${fmtE(brut)}</span></div>
+    <div class="proj-line"><span class="proj-label">Cotisations salariales (~21,75%)</span><span class="proj-val" style="color:var(--danger)">− ${fmtE(brut*COTIS)}</span></div>
+    <div class="proj-line"><span class="proj-label">Net avant impôt</span><span class="proj-val">${fmtE(avImpot)}</span></div>
+    <div class="proj-line"><span class="proj-label">PAS — Impôt à la source (3,80%)</span><span class="proj-val" style="color:var(--danger)">− ${fmtE(pas)}</span></div>
+    <div class="net-box">
+      <div><div style="color:var(--muted);font-size:11px;margin-bottom:3px">BRUT ESTIMÉ</div><div class="brut-big">${fmtE(brut)}</div></div>
+      <div style="text-align:right"><div style="color:var(--muted);font-size:11px;margin-bottom:3px">NET À PAYER ESTIMÉ</div><div class="net-big">${fmtE(net)}</div></div>
+    </div>
+  `;
+}
+
+// ─── PARAMS ──────────────────────────────────────────────────────────────────
+function renderParams() {
+  const r=state.baseHourly;
+  document.getElementById("rateInput").value=r;
+  document.getElementById("rateInfo").innerHTML=`HS 125% = ${fmt(r*OT_RATE,4)} €/h &nbsp;·&nbsp; Maj. nuit 40% = ${fmt(r*0.40,4)} €/h`;
+  const hist=document.getElementById("rateHistory");
+  hist.innerHTML=state.rateHistory.map((h,i)=>`
+    <div class="history-row ${i===state.rateHistory.length-1?"active":""}">
+      <span style="color:var(--muted)">${h.label}</span>
+      <span style="font-weight:700;color:${i===state.rateHistory.length-1?"var(--accent)":"var(--text)"}">${fmt(h.rate,4)} €/h</span>
+    </div>`).join("");
+}
+function applyRate() {
+  const v=parseFloat(document.getElementById("rateInput").value);
+  if (v>0) { state.baseHourly=v; saveState(); renderParams(); renderProjection(); }
+}
+function addRateHistory() {
+  const label=document.getElementById("newRateLabel").value.trim();
+  const val=parseFloat(document.getElementById("newRateVal").value);
+  if (!label||!val) return;
+  state.rateHistory.push({label,rate:val});
+  state.baseHourly=val;
+  saveState(); renderParams(); renderProjection();
+  document.getElementById("newRateLabel").value="";
+  document.getElementById("newRateVal").value="";
+}
+
+// ─── EXPORTS ─────────────────────────────────────────────────────────────────
+function showExportMsg(msg) {
+  const el=document.getElementById("exportMsg"); el.textContent=msg;
+  setTimeout(()=>el.textContent="",3000);
+}
+function exportCSV() {
+  let csv="\uFEFFSemaine;Jour;Poste;Début;Fin;Pause repas;Total H;H.Majorées;H.Supp;Commentaire\n";
+  Object.keys(state.weeks).sort().forEach(wid=>{
+    const w=getWeek(wid);
+    DAYS.forEach(d=>{
+      const e=w.days[d]; if(!e.worked) return;
+      const {total,majored}=calcDayH(e,w.shift);
+      const c=calcWeekStats(wid);
+      csv+=`${wid};${d};${w.shift};${e.start};${e.end};${e.pauseRepas?"Oui":"Non"};${fmt(total)};${fmt(majored)};${fmt(c.overtime)};${w.comment||""}\n`;
+    });
+  });
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));
+  a.download="heures_gousman.csv"; a.click();
+  showExportMsg("✅ CSV téléchargé !");
+}
+function exportPDF() {
+  const now=new Date();
+  const sal=getProjectionSalary();
+  const monthWids=getCurrentMonthWeeks();
+  let totalH=0,majoredH=0,nightW=0,ot=0;
+  monthWids.forEach(wid=>{const c=calcWeekStats(wid);totalH+=c.totalH;majoredH+=c.majoredH;if(c.shift==="nuit")nightW++;ot+=c.overtime;});
+  const rows=Object.keys(state.weeks).sort().map(wid=>{
+    const c=calcWeekStats(wid); const w=getWeek(wid);
+    return `<tr><td>${wid}</td><td>${c.shift==="nuit"?"🌙 Nuit":"☀️ Jour"}</td><td>${fmt(c.totalH)}h</td><td>${CONTRACT_W}h</td><td style="color:${c.overtime>0?"#e67e22":"#27ae60"}">${fmt(c.overtime)}h</td><td>${fmt(c.majoredH)}h</td><td>${w.comment||"—"}</td></tr>`;
+  }).join("");
+  const win=window.open("","_blank");
+  win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Heures GOUSMAN</title>
+  <style>body{font-family:Arial,sans-serif;padding:20px;color:#111;font-size:12px}h1{color:#0077A8;font-size:16px;border-bottom:2px solid #0077A8;padding-bottom:6px;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:11px}th{background:#0077A8;color:#fff;padding:6px 8px;text-align:left}td{padding:5px 8px;border-bottom:1px solid #ddd}
+  tr:nth-child(even){background:#f8f8f8}.summary,.totals{border-radius:5px;padding:10px;margin-bottom:12px;font-size:11px}
+  .summary{background:#f0f8ff;border:1px solid #0077A8}.totals{background:#fffbe6;border:1px solid #f4a435}
+  .footer{margin-top:16px;font-size:10px;color:#888;text-align:right}</style></head><body>
+  <h1>📋 Suivi Heures Supplémentaires — GOUSMAN</h1>
+  <div class="summary">Généré le : ${now.toLocaleDateString("fr-FR")} ${now.toLocaleTimeString("fr-FR")} · Taux : ${fmt(state.baseHourly,4)}€/h · PAS : 3,80%<br>
+  ${MONTHS[now.getMonth()]} ${now.getFullYear()} : Total ${fmt(totalH)}h / Contractuel ${fmt(CONTRACT_M)}h / HS : ${fmt(ot)}h</div>
+  <table><thead><tr><th>Semaine</th><th>Poste</th><th>Total H</th><th>Contract.</th><th>H.Supp</th><th>H.Maj.</th><th>Commentaire</th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="totals">Projection : Base ${fmtE(sal.base)} + HS ${fmtE(sal.otPay)} + Maj.nuit ${fmtE(sal.majPay)} + Prime nuit ${fmtE(sal.nightPay)} + Primes except. ${fmtE(sal.bonusTotal)}<br>
+  <strong>BRUT ESTIMÉ : ${fmtE(sal.brut)} → NET ESTIMÉ : ${fmtE(sal.net)}</strong></div>
+  <div class="footer">GOUSMAN — Akkodis Saint-Éloi / FAL Toulouse — Document confidentiel</div>
+  </body></html>`);
+  win.document.close(); setTimeout(()=>win.print(),500);
+  showExportMsg("✅ PDF prêt pour impression !");
+}
+function getProjectionSalary() {
+  const r=state.baseHourly; const wids=getCurrentMonthWeeks();
+  let ot=0,majoredH=0,nightW=0;
+  wids.forEach(wid=>{const c=calcWeekStats(wid);ot+=c.overtime;majoredH+=c.majoredH;if(c.shift==="nuit")nightW++;});
+  const base=CONTRACT_M*r, otPay=ot*r*OT_RATE, majPay=majoredH*r*0.40, nightPay=nightW*NIGHT_BONUS;
+  const bonusTotal=state.primes.reduce((a,b)=>a+(parseFloat(b.amount)||0),0);
+  const brut=base+otPay+majPay+nightPay+bonusTotal;
+  const net=brut*(1-COTIS)*(1-PAS);
+  return {base,otPay,majPay,nightPay,bonusTotal,brut,net};
+}
+function exportJSON() {
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  a.download="gousman_backup.json"; a.click(); showExportMsg("✅ Backup exporté !");
+}
+function importJSON(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=ev=>{
+    try { state=JSON.parse(ev.target.result); saveState(); renderAll(); showExportMsg("✅ Données restaurées !"); }
+    catch(ex) { alert("Fichier invalide."); }
+  }; r.readAsText(f);
+}
+
+// ─── TABS ────────────────────────────────────────────────────────────────────
+const TABS=["saisie","mois","projection","params"];
+function showTab(id, btn) {
+  TABS.forEach(t=>document.getElementById("tab-"+t).style.display="none");
+  document.getElementById("tab-"+id).style.display="block";
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  if(btn) btn.classList.add("active");
+  if(id==="mois") renderMois();
+  if(id==="projection") { renderPrimes(); renderProjection(); }
+  if(id==="params") renderParams();
+}
+
+function renderAll() { renderSaisie(); }
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+// Pré-remplir la journée d'aujourd'hui (jeudi 18 juin, 6h30→18h, sans pause)
+(function initToday() {
+  const todayWid = getWeekId(new Date("2026-06-18"));
+  const w = getWeek(todayWid);
+  if (!w.days["Jeudi"].worked) {
+    w.days["Jeudi"] = { worked: true, start: "06:30", end: "18:00", pauseRepas: false };
+    saveState();
+  }
+})();
+
+renderAll();
+</script>
+</body>
+</html>

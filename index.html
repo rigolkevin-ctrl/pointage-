@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="GOUSMAN Heures">
@@ -17,27 +17,27 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
 
-  /* HEADER */
   .header { background: linear-gradient(135deg,var(--surface),#091525); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; position: sticky; top: 0; z-index: 100; }
   .header-logo { width: 36px; height: 36px; border-radius: 8px; background: linear-gradient(135deg,var(--accent),var(--night)); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
   .header-title { font-weight: 800; font-size: 15px; }
   .header-sub { color: var(--muted); font-size: 11px; }
   .header-btns { display: flex; gap: 6px; flex-shrink: 0; }
 
-  /* NAV */
+  .save-indicator { display:flex; align-items:center; gap:5px; font-size:11px; color:var(--muted); padding: 4px 16px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .save-dot { width:7px; height:7px; border-radius:50%; background:var(--success); transition: background .3s; }
+  .save-dot.saving { background: var(--gold); }
+  .save-dot.error { background: var(--danger); }
+
   .nav { display: flex; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .nav::-webkit-scrollbar { display: none; }
   .nav-btn { background: none; border: none; color: var(--muted); cursor: pointer; padding: 11px 14px; font-size: 12px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; transition: color .15s; font-family: var(--font); }
   .nav-btn.active { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
 
-  /* MAIN */
   .main { padding: 14px 14px 80px; max-width: 900px; margin: 0 auto; }
 
-  /* CARDS */
   .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 12px; }
   .card-title { font-weight: 700; font-size: 14px; margin-bottom: 10px; }
 
-  /* BUTTONS */
   .btn { border: none; border-radius: 7px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; font-family: var(--font); transition: opacity .15s; }
   .btn:active { opacity: .75; }
   .btn-primary { background: var(--accent); color: #000; }
@@ -47,46 +47,48 @@
   .btn-night { background: var(--night); color: #fff; }
   .btn-sm { padding: 5px 10px; font-size: 11px; }
 
-  /* INPUTS */
   label.lbl { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; display: block; margin-bottom: 4px; }
-  input[type=text], input[type=number], input[type=time], textarea, select {
+  input[type=text], input[type=number], textarea, select {
     background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
     color: var(--text); padding: 8px 10px; font-size: 13px; width: 100%;
     font-family: var(--font); outline: none; -webkit-appearance: none; appearance: none;
   }
-  input[type=time] { width: 110px; }
+  input:focus, textarea:focus { border-color: var(--accent); }
   input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
   textarea { resize: vertical; min-height: 50px; }
 
-  /* WEEK NAV */
+  /* TIME INPUT — clavier numérique, format HHhMM */
+  .time-input {
+    width: 64px; text-align: center; font-weight: 700; font-size: 14px;
+    padding: 7px 4px; letter-spacing: .02em;
+  }
+  .time-input.invalid { border-color: var(--danger); color: var(--danger); }
+  .time-input:disabled { opacity: .35; }
+
   .week-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .week-id { font-weight: 800; font-size: 20px; color: var(--accent); text-align: center; }
   .week-sub { color: var(--muted); font-size: 11px; text-align: center; margin-top: 2px; }
 
-  /* DAY TABLE */
   .day-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  .day-table th { padding: 6px 8px; text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
-  .day-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .day-table th { padding: 6px 6px; text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
+  .day-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   .day-table tr.inactive { opacity: .4; }
   .day-name { font-weight: 600; font-size: 12px; }
   .h-val { font-weight: 700; }
   .h-maj { color: #B98EE8; font-weight: 700; }
   .h-muted { color: var(--muted); }
 
-  /* STATS GRID */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
   .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
   .stat-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
   .stat-lbl { font-size: 10px; color: var(--muted); margin-top: 3px; }
 
-  /* BADGES */
   .badge-nuit { display: inline-block; background: #2D1554; color: #C39EE8; border: 1px solid #5B2D8E; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; }
   .badge-jour { display: inline-block; background: #152B10; color: #6ECA6E; border: 1px solid #3A7A3A; border-radius: 4px; padding: 2px 7px; font-size: 10px; font-weight: 700; }
 
-  /* HINT BOX */
   .hint { background: rgba(244,164,53,0.08); border: 1px solid rgba(244,164,53,0.25); border-radius: 6px; padding: 8px 12px; font-size: 12px; margin-top: 10px; }
+  .warn-box { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.35); border-radius: 6px; padding: 10px 12px; font-size: 12px; margin-bottom: 12px; color: #FFB4AC; }
 
-  /* PROJECTION */
   .proj-line { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .proj-line:last-child { border-bottom: none; }
   .proj-label { color: var(--muted); }
@@ -95,49 +97,36 @@
   .net-big { font-size: 30px; font-weight: 900; color: var(--success); }
   .brut-big { font-size: 22px; font-weight: 800; color: var(--accent); }
 
-  /* HISTORY */
   .history-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--surface); border-radius: 6px; margin-bottom: 6px; border: 1px solid var(--border); font-size: 13px; }
   .history-row.active { background: rgba(0,180,216,0.08); border-color: rgba(0,180,216,0.3); }
 
-  /* INFO ROW */
   .info-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
   .info-row:last-child { border-bottom: none; }
 
-  /* SHIFT SELECTOR */
   .shift-btns { display: flex; gap: 6px; }
-
-  /* PRIMES */
   .prime-row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
   .prime-row input { flex: 1; min-width: 100px; }
-
-  /* ROW FLEX */
   .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-
-  /* EXPORT MSG */
   #exportMsg { color: var(--success); font-size: 12px; font-weight: 600; }
 
-  /* MONTH TABLE */
   .month-table { width: 100%; border-collapse: collapse; font-size: 12px; }
   .month-table th { padding: 6px 8px; text-align: left; color: var(--muted); font-weight: 600; font-size: 10px; border-bottom: 1px solid var(--border); }
   .month-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); }
   .month-table tr:last-child td { border-bottom: none; }
 
-  /* MOBILE */
   @media (max-width: 500px) {
     .header-sub { display: none; }
     .net-big { font-size: 24px; }
     .brut-big { font-size: 18px; }
     .week-id { font-size: 16px; }
-    input[type=time] { width: 90px; }
+    .time-input { width: 56px; font-size: 13px; padding: 6px 2px; }
   }
 
-  /* EMPTY STATE */
   .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 13px; line-height: 1.7; }
 </style>
 </head>
 <body>
 
-<!-- HEADER -->
 <div class="header">
   <div style="display:flex;align-items:center;gap:10px">
     <div class="header-logo">⏱</div>
@@ -153,7 +142,11 @@
   </div>
 </div>
 
-<!-- NAV -->
+<div class="save-indicator">
+  <span class="save-dot" id="saveDot"></span>
+  <span id="saveText">Données sauvegardées</span>
+</div>
+
 <div class="nav">
   <button class="nav-btn active" onclick="showTab('saisie',this)">✏️ Saisie</button>
   <button class="nav-btn" onclick="showTab('mois',this)">📅 Mois</button>
@@ -161,12 +154,11 @@
   <button class="nav-btn" onclick="showTab('params',this)">⚙️ Paramètres</button>
 </div>
 
-<!-- MAIN -->
 <div class="main">
 
-  <!-- ══ SAISIE ══ -->
   <div id="tab-saisie">
-    <!-- Week nav -->
+    <div id="dataWarning"></div>
+
     <div class="card">
       <div class="week-nav">
         <button class="btn btn-secondary btn-sm" onclick="moveWeek(-1)">◀ Préc.</button>
@@ -178,7 +170,6 @@
       </div>
     </div>
 
-    <!-- Semaine config -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
         <span class="card-title" style="margin:0">Configuration semaine</span>
@@ -191,9 +182,9 @@
       <textarea id="weekComment" placeholder="Ex : Renforts FAL A350, polyvalence A320/A330, absence collègue…" oninput="saveComment()"></textarea>
     </div>
 
-    <!-- Jours -->
     <div class="card">
       <div class="card-title">Saisie journalière · <span id="shiftBadge"></span></div>
+      <p style="color:var(--muted);font-size:11px;margin-bottom:10px">Format heure : <strong>6h30</strong>, <strong>06:30</strong> ou <strong>630</strong> — tape au clavier, pas de roulette.</p>
       <div style="overflow-x:auto">
         <table class="day-table" id="dayTable">
           <thead>
@@ -212,7 +203,6 @@
       </div>
     </div>
 
-    <!-- Récap semaine -->
     <div class="card" style="background:linear-gradient(135deg,var(--surface),#091525);border-color:rgba(0,180,216,0.2)">
       <div class="card-title">Récapitulatif semaine</div>
       <div class="stats-grid" id="weekStats"></div>
@@ -220,7 +210,6 @@
     </div>
   </div>
 
-  <!-- ══ MOIS ══ -->
   <div id="tab-mois" style="display:none">
     <div class="card" style="background:linear-gradient(135deg,var(--surface),#091525)">
       <div class="card-title" id="monthTitle"></div>
@@ -232,7 +221,6 @@
     </div>
   </div>
 
-  <!-- ══ PROJECTION ══ -->
   <div id="tab-projection" style="display:none">
     <div class="card">
       <div class="card-title">🎯 Primes exceptionnelles</div>
@@ -248,7 +236,6 @@
     </div>
   </div>
 
-  <!-- ══ PARAMÈTRES ══ -->
   <div id="tab-params" style="display:none">
     <div class="card">
       <div class="card-title">⚙️ Taux horaire brut</div>
@@ -282,7 +269,7 @@
       <div class="info-row"><span style="color:var(--muted)">Heures contractuelles / semaine</span><span style="font-weight:700">35,00 h</span></div>
       <div class="info-row"><span style="color:var(--muted)">Heures contractuelles / mois</span><span style="font-weight:700">151,67 h</span></div>
       <div class="info-row"><span style="color:var(--muted)">Majoration heures supplémentaires</span><span style="font-weight:700;color:var(--gold)">× 125 %</span></div>
-      <div class="info-row"><span style="color:var(--muted)">Majoration heures nuit (21h→00h / 6h30→7h)</span><span style="font-weight:700;color:#B98EE8">+ 40 %</span></div>
+      <div class="info-row"><span style="color:var(--muted)">Majoration heures nuit (21h→00h30 / 6h30→7h)</span><span style="font-weight:700;color:#B98EE8">+ 40 %</span></div>
       <div class="info-row"><span style="color:var(--muted)">Prime équipe nuit</span><span style="font-weight:700;color:var(--night)">133,00 € / semaine</span></div>
       <div class="info-row"><span style="color:var(--muted)">PAS — taux personnalisé</span><span style="font-weight:700;color:var(--danger)">3,80 %</span></div>
       <div class="info-row"><span style="color:var(--muted)">Convention collective</span><span style="font-weight:700">Syntec · Coef 115</span></div>
@@ -291,12 +278,16 @@
 
     <div class="card">
       <div class="card-title">💾 Sauvegarde & Restauration</div>
-      <p style="color:var(--muted);font-size:12px;margin-bottom:10px">Toutes tes données sont sauvegardées automatiquement dans ce navigateur (localStorage). Tu peux aussi exporter/importer manuellement.</p>
+      <p style="color:var(--muted);font-size:12px;margin-bottom:10px">
+        Les données sont sauvegardées automatiquement dans ce navigateur, sur cet appareil.
+        <strong style="color:#FFB4AC">Exporte un fichier de sauvegarde régulièrement</strong> (1×/semaine) pour ne jamais rien perdre, même si tu changes de téléphone ou si Safari vide son cache.
+      </p>
       <div class="row">
-        <button class="btn btn-secondary" onclick="exportJSON()">⬇️ Exporter mes données</button>
-        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Importer mes données</button>
+        <button class="btn btn-gold" onclick="exportJSON()">⬇️ Exporter ma sauvegarde</button>
+        <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">⬆️ Importer une sauvegarde</button>
         <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
       </div>
+      <div style="margin-top:10px;font-size:11px;color:var(--muted)" id="lastSaveInfo"></div>
     </div>
   </div>
 
@@ -312,23 +303,87 @@ const PAS = 0.038;
 const COTIS = 0.2175;
 const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const MONTHS = ["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const STORAGE_KEY = "gousman_v3";
+const STORAGE_KEY_BACKUP = "gousman_v3_backup";
 
-// ─── STATE (localStorage) ────────────────────────────────────────────────────
-function loadState() {
-  try { return JSON.parse(localStorage.getItem("gousman_v2")||"null") || defaultState(); }
-  catch(e) { return defaultState(); }
-}
+// ─── PERSISTENCE ROBUSTE ──────────────────────────────────────────────────────
 function defaultState() {
   return {
     weeks: {},
     baseHourly: DEFAULT_RATE,
     rateHistory: [{ label:"Bulletin 05/2026", rate: DEFAULT_RATE }],
-    primes: []
+    primes: [],
+    lastSave: null
   };
 }
-function saveState() { localStorage.setItem("gousman_v2", JSON.stringify(state)); }
+
+function loadState() {
+  let raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch(e) {}
+  if (!raw) {
+    // Tentative de récupération depuis la sauvegarde de secours
+    try { raw = localStorage.getItem(STORAGE_KEY_BACKUP); } catch(e) {}
+  }
+  if (!raw) {
+    try {
+      // Ancienne clé v2 (compat avec versions précédentes)
+      raw = localStorage.getItem("gousman_v2");
+    } catch(e) {}
+  }
+  if (!raw) return defaultState();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.weeks) parsed.weeks = {};
+    if (!parsed.baseHourly) parsed.baseHourly = DEFAULT_RATE;
+    if (!parsed.rateHistory) parsed.rateHistory = [{ label:"Bulletin 05/2026", rate: DEFAULT_RATE }];
+    if (!parsed.primes) parsed.primes = [];
+    return parsed;
+  } catch(e) { return defaultState(); }
+}
+
+let saveTimeout = null;
+function saveState() {
+  const dot = document.getElementById("saveDot");
+  const txt = document.getElementById("saveText");
+  if (dot) { dot.className = "save-dot saving"; }
+  if (txt) { txt.textContent = "Sauvegarde…"; }
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    state.lastSave = new Date().toISOString();
+    const json = JSON.stringify(state);
+    let ok = true;
+    try {
+      localStorage.setItem(STORAGE_KEY, json);
+      localStorage.setItem(STORAGE_KEY_BACKUP, json); // double écriture immédiate
+    } catch(e) { ok = false; }
+    if (dot) dot.className = "save-dot" + (ok ? "" : " error");
+    if (txt) txt.textContent = ok ? "Données sauvegardées" : "⚠️ Erreur de sauvegarde — exporte un backup !";
+    updateLastSaveInfo();
+  }, 150);
+}
+
+function updateLastSaveInfo() {
+  const el = document.getElementById("lastSaveInfo");
+  if (!el) return;
+  if (state.lastSave) {
+    const d = new Date(state.lastSave);
+    el.textContent = "Dernière sauvegarde locale : " + d.toLocaleString("fr-FR");
+  }
+}
 
 let state = loadState();
+
+// Vérification au chargement : si on a des semaines anciennes mais state vide après un import foiré → avertir
+function checkDataIntegrity() {
+  const weekCount = Object.keys(state.weeks).length;
+  const el = document.getElementById("dataWarning");
+  if (!el) return;
+  if (weekCount === 0) {
+    el.innerHTML = `<div class="warn-box">⚠️ Aucune donnée trouvée sur cet appareil. Si tu avais déjà saisi des heures, importe ta dernière sauvegarde JSON dans l'onglet ⚙️ Paramètres.</div>`;
+  } else {
+    el.innerHTML = "";
+  }
+}
 
 // ─── WEEK HELPERS ─────────────────────────────────────────────────────────────
 function getWeekId(d) {
@@ -343,16 +398,46 @@ function getWeek(wid) {
   DAYS.forEach(d => { if (!w.days[d]) w.days[d] = { worked:false, start:"", end:"", pauseRepas:true }; });
   return w;
 }
-function parseTime(s) { if(!s) return null; const [h,m]=s.split(":").map(Number); return h+m/60; }
+
+// ─── TIME PARSING (clavier-friendly: "6h30", "06:30", "630", "6:30") ─────────
+function parseTimeFlexible(str) {
+  if (!str) return null;
+  str = str.trim().toLowerCase().replace(/\s+/g,"");
+  if (!str) return null;
+  let h, m;
+  if (str.includes("h")) {
+    const parts = str.split("h");
+    h = parseInt(parts[0],10);
+    m = parts[1] ? parseInt(parts[1],10) : 0;
+  } else if (str.includes(":")) {
+    const parts = str.split(":");
+    h = parseInt(parts[0],10);
+    m = parseInt(parts[1],10) || 0;
+  } else if (/^\d+$/.test(str)) {
+    if (str.length<=2) { h=parseInt(str,10); m=0; }
+    else { m = parseInt(str.slice(-2),10); h = parseInt(str.slice(0,-2),10); }
+  } else return null;
+  if (isNaN(h)||isNaN(m)||h<0||h>29||m<0||m>59) return null;
+  return h + m/60;
+}
+function formatTimeDisplay(str) {
+  const v = parseTimeFlexible(str);
+  if (v===null) return str;
+  const h = Math.floor(v), m = Math.round((v-h)*60);
+  return `${String(h).padStart(2,"0")}h${String(m).padStart(2,"0")}`;
+}
+
 function calcDayH(entry, shift) {
   const {start,end,pauseRepas} = entry;
-  if (!start||!end) return {total:0,majored:0};
-  let s=parseTime(start), e=parseTime(end);
+  const s0 = parseTimeFlexible(start), e0 = parseTimeFlexible(end);
+  if (s0===null||e0===null) return {total:0,majored:0};
+  let s=s0, e=e0;
   if (e<s) e+=24;
   const total = Math.max(0, e-s-(pauseRepas?0.5:0));
   if (shift!=="nuit") return {total,majored:0};
   const ov=(a1,a2,b1,b2)=>Math.max(0,Math.min(a2,b2)-Math.max(a1,b1));
-  let maj = ov(s,e,21,24)+ov(s,e,6.5,7);
+  let maj = ov(s,e,21,24.5)+ov(s,e,6.5,7); // 21h-00h30 + 6h30-7h
+  if (e>24.5) maj += ov(s,e,21+24,24.5+24);
   return {total, majored: Math.min(maj,total)};
 }
 function calcWeekStats(wid) {
@@ -386,36 +471,38 @@ function saveComment() {
 
 // ─── RENDER SAISIE ────────────────────────────────────────────────────────────
 function renderSaisie() {
+  checkDataIntegrity();
   const w = getWeek(currentWid);
   document.getElementById("weekLabel").textContent = currentWid;
   document.getElementById("weekComment").value = w.comment||"";
 
-  // Shift badge
   document.getElementById("shiftBadge").innerHTML = w.shift==="nuit"
     ? '<span class="badge-nuit">🌙 Nuit</span>' : '<span class="badge-jour">☀️ Jour</span>';
   document.getElementById("btnJour").className = "btn btn-sm " + (w.shift==="jour"?"btn-primary":"btn-secondary");
   document.getElementById("btnNuit").className = "btn btn-sm " + (w.shift==="nuit"?"btn-night":"btn-secondary");
 
-  // Day table
   const body = document.getElementById("dayBody");
   body.innerHTML = "";
   DAYS.forEach(day => {
     const entry = w.days[day];
     const {total,majored} = entry.worked ? calcDayH(entry,w.shift) : {total:0,majored:0};
+    const startValid = !entry.start || parseTimeFlexible(entry.start)!==null;
+    const endValid = !entry.end || parseTimeFlexible(entry.end)!==null;
     const tr = document.createElement("tr");
     tr.className = entry.worked?"":"inactive";
     tr.innerHTML = `
-      <td class="day-name">${day.substring(0,3)}<span style="display:none"> ${day}</span></td>
+      <td class="day-name">${day.substring(0,3)}</td>
       <td><input type="checkbox" ${entry.worked?"checked":""} onchange="toggleDay('${day}',this.checked)"></td>
-      <td><input type="time" value="${entry.start||""}" ${entry.worked?"":"disabled"} onchange="setDayField('${day}','start',this.value)" style="width:90px;font-size:12px"></td>
-      <td><input type="time" value="${entry.end||""}" ${entry.worked?"":"disabled"} onchange="setDayField('${day}','end',this.value)" style="width:90px;font-size:12px"></td>
+      <td><input type="text" inputmode="numeric" class="time-input ${startValid?"":"invalid"}" value="${entry.start||""}" placeholder="6h30" ${entry.worked?"":"disabled"}
+            onblur="setDayTime('${day}','start',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}"></td>
+      <td><input type="text" inputmode="numeric" class="time-input ${endValid?"":"invalid"}" value="${entry.end||""}" placeholder="18h00" ${entry.worked?"":"disabled"}
+            onblur="setDayTime('${day}','end',this.value)" onkeydown="if(event.key==='Enter'){this.blur()}"></td>
       <td style="text-align:center"><input type="checkbox" ${entry.pauseRepas?"checked":""} ${entry.worked?"":"disabled"} onchange="setDayField('${day}','pauseRepas',this.checked)" style="accent-color:var(--gold)"></td>
       <td class="${total>0?"h-val":"h-muted"}">${total>0?fmt(total)+"h":"—"}</td>
       <td class="${majored>0?"h-maj":"h-muted"}">${majored>0?"+"+fmt(majored)+"h":"—"}</td>`;
     body.appendChild(tr);
   });
 
-  // Week stats
   const c = calcWeekStats(currentWid);
   document.getElementById("weekStats").innerHTML = `
     <div class="stat-box"><div class="stat-val" style="color:var(--accent)">${fmt(c.totalH)}h</div><div class="stat-lbl">Heures effectuées</div></div>
@@ -425,7 +512,6 @@ function renderSaisie() {
     ${w.shift==="nuit"?'<div class="stat-box"><div class="stat-val" style="color:var(--night)">133€</div><div class="stat-lbl">Prime nuit</div></div>':""}
   `;
 
-  // Hint
   let hint = "";
   if (c.overtime>0) {
     const r = state.baseHourly;
@@ -440,8 +526,22 @@ function toggleDay(day, val) {
   getWeek(currentWid).days[day].worked=val; saveState(); renderSaisie();
 }
 function setDayField(day, field, val) {
-  getWeek(currentWid).days[day][field] = (field==="pauseRepas")||(field==="worked") ? val : val;
-  if (typeof val === "boolean") getWeek(currentWid).days[day][field] = val;
+  getWeek(currentWid).days[day][field] = val; saveState(); renderSaisie();
+}
+function setDayTime(day, field, rawVal) {
+  rawVal = rawVal.trim();
+  if (rawVal === "") {
+    getWeek(currentWid).days[day][field] = "";
+    saveState(); renderSaisie(); return;
+  }
+  const parsed = parseTimeFlexible(rawVal);
+  if (parsed !== null) {
+    // Normalise l'affichage en HHhMM
+    const h = Math.floor(parsed), m = Math.round((parsed-h)*60);
+    getWeek(currentWid).days[day][field] = `${String(h).padStart(2,"0")}h${String(m).padStart(2,"0")}`;
+  } else {
+    getWeek(currentWid).days[day][field] = rawVal; // garde tel quel, affiché en rouge (invalide)
+  }
   saveState(); renderSaisie();
 }
 
@@ -555,6 +655,7 @@ function renderParams() {
       <span style="color:var(--muted)">${h.label}</span>
       <span style="font-weight:700;color:${i===state.rateHistory.length-1?"var(--accent)":"var(--text)"}">${fmt(h.rate,4)} €/h</span>
     </div>`).join("");
+  updateLastSaveInfo();
 }
 function applyRate() {
   const v=parseFloat(document.getElementById("rateInput").value);
@@ -631,13 +732,20 @@ function getProjectionSalary() {
 }
 function exportJSON() {
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
-  a.download="gousman_backup.json"; a.click(); showExportMsg("✅ Backup exporté !");
+  a.download="gousman_backup_"+new Date().toISOString().slice(0,10)+".json"; a.click();
+  showExportMsg("✅ Backup exporté !");
 }
 function importJSON(e) {
   const f=e.target.files[0]; if(!f) return;
   const r=new FileReader(); r.onload=ev=>{
-    try { state=JSON.parse(ev.target.result); saveState(); renderAll(); showExportMsg("✅ Données restaurées !"); }
-    catch(ex) { alert("Fichier invalide."); }
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!imported.weeks) throw new Error("format invalide");
+      state=imported;
+      saveState(); renderAll(); renderParams();
+      showExportMsg("✅ Données restaurées !");
+    }
+    catch(ex) { alert("Fichier invalide ou corrompu."); }
   }; r.readAsText(f);
 }
 
@@ -656,17 +764,17 @@ function showTab(id, btn) {
 function renderAll() { renderSaisie(); }
 
 // ─── INIT ─────────────────────────────────────────────────────────────────────
-// Pré-remplir la journée d'aujourd'hui (jeudi 18 juin, 6h30→18h, sans pause)
-(function initToday() {
-  const todayWid = getWeekId(new Date("2026-06-18"));
-  const w = getWeek(todayWid);
-  if (!w.days["Jeudi"].worked) {
-    w.days["Jeudi"] = { worked: true, start: "06:30", end: "18:00", pauseRepas: false };
-    saveState();
-  }
-})();
-
 renderAll();
+updateLastSaveInfo();
+
+// Sauvegarde de sécurité avant fermeture de la page
+window.addEventListener("beforeunload", () => {
+  try {
+    const json = JSON.stringify(state);
+    localStorage.setItem(STORAGE_KEY, json);
+    localStorage.setItem(STORAGE_KEY_BACKUP, json);
+  } catch(e) {}
+});
 </script>
 </body>
 </html>
